@@ -1,1 +1,33 @@
-node_modules
+# Node modules
+node_modules/
+
+# Output build
+dist/
+
+# TypeScript cache
+*.tsbuildinfo
+
+# Environment variables
+.env*
+.env
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Prisma generated files
+/src/generated/
+/prisma/migrations/
+
+# OS/system files
+.DS_Store
+Thumbs.db
+
+# IDE/editor settings
+.vscode/
+.idea/
+
+# Optional: ignore coverage reports
+coverage/
+

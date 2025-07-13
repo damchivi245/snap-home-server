@@ -1,0 +1,92 @@
+[
+  {
+    "id": 1,
+    "country": "Vietnam",
+    "city": "Ho Chi Minh City",
+    "state": "HCM",
+    "address": "123 Lê Lợi, Quận 1",
+    "postalCode": "700000",
+    "coordinates": "POINT(106.699181 10.776889)"
+  },
+  {
+    "id": 2,
+    "country": "Vietnam",
+    "city": "Ho Chi Minh City",
+    "state": "HCM",
+    "address": "456 Nguyễn Huệ, Quận 1",
+    "postalCode": "700000",
+    "coordinates": "POINT(106.704560 10.774022)"
+  },
+  {
+    "id": 3,
+    "country": "Vietnam",
+    "city": "Ho Chi Minh City",
+    "state": "HCM",
+    "address": "789 Trường Sa, Phú Nhuận",
+    "postalCode": "700000",
+    "coordinates": "POINT(106.681641 10.797532)"
+  },
+  {
+    "id": 4,
+    "country": "Vietnam",
+    "city": "Ho Chi Minh City",
+    "state": "HCM",
+    "address": "101 Phan Xích Long, Phú Nhuận",
+    "postalCode": "700000",
+    "coordinates": "POINT(106.686340 10.799385)"
+  },
+  {
+    "id": 5,
+    "country": "Vietnam",
+    "city": "Ho Chi Minh City",
+    "state": "HCM",
+    "address": "555 Võ Văn Kiệt, Quận 5",
+    "postalCode": "700000",
+    "coordinates": "POINT(106.663681 10.754385)"
+  },
+  {
+    "id": 6,
+    "country": "Vietnam",
+    "city": "Ho Chi Minh City",
+    "state": "HCM",
+    "address": "888 Nguyễn Văn Linh, Quận 7",
+    "postalCode": "700000",
+    "coordinates": "POINT(106.712002 10.729351)"
+  },
+  {
+    "id": 7,
+    "country": "Vietnam",
+    "city": "Ho Chi Minh City",
+    "state": "HCM",
+    "address": "777 Lê Văn Sỹ, Tân Bình",
+    "postalCode": "700000",
+    "coordinates": "POINT(106.668243 10.801144)"
+  },
+  {
+    "id": 8,
+    "country": "Vietnam",
+    "city": "Ho Chi Minh City",
+    "state": "HCM",
+    "address": "555 Kha Vạn Cân, Thủ Đức",
+    "postalCode": "700000",
+    "coordinates": "POINT(106.757812 10.848887)"
+  },
+  {
+    "id": 9,
+    "country": "Vietnam",
+    "city": "Ho Chi Minh City",
+    "state": "HCM",
+    "address": "1234 Phạm Văn Đồng, Gò Vấp",
+    "postalCode": "700000",
+    "coordinates": "POINT(106.688024 10.837215)"
+  },
+  {
+    "id": 10,
+    "country": "Vietnam",
+    "city": "Ho Chi Minh City",
+    "state": "HCM",
+    "address": "789 Nguyễn Trãi, Quận 5",
+    "postalCode": "700000",
+    "coordinates": "POINT(106.675824 10.754912)"
+  }
+]
