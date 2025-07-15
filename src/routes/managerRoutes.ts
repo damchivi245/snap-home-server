@@ -1,9 +1,14 @@
 import express from "express";
-import { createManager, getManager } from "../controllers/managerController";
+import {
+  createManager,
+  getManager,
+  updateManager,
+} from "../controllers/managerController";
 
 const router = express.Router();
 
 router.get("/:cognioId", getManager);
 router.post("/", createManager);
+router.put("/:cognitoId", updateManager);
 
 export default router;

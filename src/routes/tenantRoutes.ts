@@ -1,9 +1,14 @@
 import express from "express";
-import { createTenant, getTenant } from "../controllers/tenantsController";
+import {
+  createTenant,
+  getTenant,
+  updateTenant,
+} from "../controllers/tenantsController";
 
 const router = express.Router();
 
-router.get("/:cognioId", getTenant);
+router.get("/:cognitoId", getTenant);
 router.post("/", createTenant);
+router.put("/:cognitoId", updateTenant);
 
 export default router;

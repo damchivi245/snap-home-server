@@ -5,9 +5,11 @@ import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
 import { authMiddleware } from "./middlewares/authMiddleware";
+
 // 📌 ROUTE IMPORT
 import tenantRoutes from "./routes/tenantRoutes";
 import managerRoutes from "./routes/managerRoutes";
+import propertiesRoutes from "./routes/propertiesRoutes";
 
 // 📌 CONFIGURATIONS
 dotenv.config();
@@ -24,9 +26,9 @@ app.use(cors());
 app.get("/", (req, res) => {
   res.send("home route");
 });
-
-app.use("tenants", authMiddleware(["tenant"]), tenantRoutes);
-app.use("managers", authMiddleware(["manager"]), managerRoutes);
+app.use("/properties", propertiesRoutes);
+app.use("/tenants", authMiddleware(["tenant"]), tenantRoutes);
+app.use("/managers", authMiddleware(["manager"]), managerRoutes);
 
 // 📌 SERVER
 const port = process.env.PORT || 8000;
