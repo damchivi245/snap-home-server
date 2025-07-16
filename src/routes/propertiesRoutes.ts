@@ -17,7 +17,7 @@ router.get("/:id", getProperty);
 router.post(
   "/",
   authMiddleware(["manager"]),
-  upload.array("photo"),
+  upload.array("photos"),
   createProperty
 );
 

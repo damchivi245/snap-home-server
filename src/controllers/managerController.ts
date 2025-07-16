@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { PrismaClient } from "@prisma/client";
+import { wktToGeoJSON } from "@terraformer/wkt";
 
 const prisma = new PrismaClient();
 
@@ -22,7 +23,7 @@ export const getManager = async (
   } catch (error) {
     res
       .status(500)
-      .json({ success: false, message: "Error retrieving manager" });
+      .json({ success: false, message: `Error retrieving manager: ${error}` });
   }
 };
 
@@ -92,6 +93,7 @@ export const getManagerProperties = async (
 ): Promise<void> => {
   try {
     const { cognitoId } = req.params;
+
     const properties = await prisma.property.findMany({
       where: { managerCognitoId: cognitoId },
       include: {

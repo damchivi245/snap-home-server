@@ -10,6 +10,8 @@ import { authMiddleware } from "./middlewares/authMiddleware";
 import tenantRoutes from "./routes/tenantRoutes";
 import managerRoutes from "./routes/managerRoutes";
 import propertiesRoutes from "./routes/propertiesRoutes";
+import applicationRoutes from "./routes/applicationRoutes";
+import leaseRoutes from "./routes/leaseRoutes";
 
 // 📌 CONFIGURATIONS
 dotenv.config();
@@ -26,7 +28,10 @@ app.use(cors());
 app.get("/", (req, res) => {
   res.send("home route");
 });
+app.use("/applications", applicationRoutes);
 app.use("/properties", propertiesRoutes);
+app.use("/leases", leaseRoutes);
+
 app.use("/tenants", authMiddleware(["tenant"]), tenantRoutes);
 app.use("/managers", authMiddleware(["manager"]), managerRoutes);
 
