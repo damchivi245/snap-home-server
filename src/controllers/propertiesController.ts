@@ -230,17 +230,25 @@ export const createProperty = async (
       {
         street: address,
         city,
+        state,
         country,
         postalcode: postalCode,
         format: "json",
         limit: "1",
       }
     ).toString()}`;
+    console.log("🔍 Geocoding URL:", geocodingUrl);
+
     const geocodingResponse = await axios.get(geocodingUrl, {
       headers: {
-        "User-Agent": "SnapHomeApp",
+        "User-Agent": "SnapHomeApp/1.0.0 (damchivi240501@example.com)",
       },
     });
+    console.log("🧭 Response:", geocodingResponse.data);
+
+    if (!geocodingResponse.data || geocodingResponse.data.length === 0) {
+      throw new Error("Không tìm thấy vị trí từ địa chỉ đã nhập.");
+    }
     const [longitude, latitude] =
       geocodingResponse.data[0]?.lon && geocodingResponse.data[0]?.lat
         ? [

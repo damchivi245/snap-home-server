@@ -19,6 +19,24 @@ export const getLeases = async (req: Request, res: Response): Promise<void> => {
   }
 };
 
+export const getLease = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { id } = req.params;
+    const leases = await prisma.lease.findMany({
+      where: { propertyId: Number(id) },
+      include: {
+        tenant: true,
+        property: true,
+      },
+    });
+    res.json(leases);
+  } catch (error: any) {
+    res
+      .status(500)
+      .json({ message: `Error retrieving leases: ${error.message}` });
+  }
+};
+
 export const getLeasePayments = async (
   req: Request,
   res: Response
