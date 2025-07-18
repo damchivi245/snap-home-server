@@ -6,6 +6,7 @@ import { Location } from "@prisma/client";
 import { Upload } from "@aws-sdk/lib-storage";
 import axios from "axios";
 import dotenv from "dotenv";
+import sharp from "sharp";
 dotenv.config();
 
 const prisma = new PrismaClient();
@@ -83,7 +84,13 @@ export const getProperties = async (
 
     if (amenities && amenities !== "any") {
       const amenitiesArray = (amenities as string).split(",");
-      whereConditions.push(Prisma.sql`p.amenities @> ${amenitiesArray}`);
+
+      const amenityArraySql = Prisma.sql`ARRAY[${Prisma.join(
+        amenitiesArray.map((a) => Prisma.raw(`'${a}'::"Amenity"`)),
+        ", "
+      )}]::"Amenity"[]`;
+
+      whereConditions.push(Prisma.sql`p.amenities @> ${amenityArraySql}`);
     }
 
     if (availableFrom && availableFrom !== "any") {
@@ -106,7 +113,7 @@ export const getProperties = async (
     if (latitude && longitude) {
       const lat = parseFloat(latitude as string);
       const lng = parseFloat(longitude as string);
-      const radiusInKilometers = 1000;
+      const radiusInKilometers = 10;
       const degrees = radiusInKilometers / 111; // Converts kilometers to degrees
 
       whereConditions.push(
@@ -143,7 +150,6 @@ export const getProperties = async (
     `;
 
     const properties = await prisma.$queryRaw(completeQuery);
-
     res.json(properties);
   } catch (error: any) {
     res
@@ -210,11 +216,20 @@ export const createProperty = async (
 
     const photoUrls = await Promise.all(
       files.map(async (file) => {
+        // Nén ảnh (ví dụ resize về max width 1200px, format lại JPEG 80%)
+        const compressedBuffer = await sharp(file.buffer)
+          .resize({ width: 1200, withoutEnlargement: true })
+          .jpeg({ quality: 80 })
+          .toBuffer();
+
         const uploadParams = {
           Bucket: process.env.S3_BUCKET_NAME!,
-          Key: `properties/${Date.now()}-${file.originalname}`,
-          Body: file.buffer,
-          ContentType: file.mimetype,
+          Key: `properties/${Date.now()}-${file.originalname.replace(
+            /\.[^/.]+$/,
+            ".jpg"
+          )}`,
+          Body: compressedBuffer,
+          ContentType: "image/jpeg",
         };
 
         const uploadResult = await new Upload({
@@ -237,14 +252,12 @@ export const createProperty = async (
         limit: "1",
       }
     ).toString()}`;
-    console.log("🔍 Geocoding URL:", geocodingUrl);
 
     const geocodingResponse = await axios.get(geocodingUrl, {
       headers: {
         "User-Agent": "SnapHomeApp/1.0.0 (damchivi240501@example.com)",
       },
     });
-    console.log("🧭 Response:", geocodingResponse.data);
 
     if (!geocodingResponse.data || geocodingResponse.data.length === 0) {
       throw new Error("Không tìm thấy vị trí từ địa chỉ đã nhập.");

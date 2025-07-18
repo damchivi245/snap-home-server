@@ -38,8 +38,7 @@ export const authMiddleware = (allowedRoles: string[]) => {
         return;
       }
     } catch (error) {
-      console.log("Fail to decode token: ", error);
-      res.status(400).json({ message: "Invalid token" });
+      res.status(400).json({ message: `Invalid token: ${error}` });
     }
     next();
   };
