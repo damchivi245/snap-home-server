@@ -204,6 +204,20 @@ export const createProperty = async (
 ): Promise<void> => {
   try {
     const files = req.files as Express.Multer.File[];
+    if (!files || files.length === 0) {
+      throw new Error("Chưa có ảnh upload");
+    }
+
+    // Check file ảnh hợp lệ
+    for (const file of files) {
+      if (!file.mimetype.startsWith("image/")) {
+        throw new Error(`File ${file.originalname} không phải định dạng ảnh`);
+      }
+      if (!file.buffer || file.buffer.length === 0) {
+        throw new Error(`File ${file.originalname} bị lỗi, buffer rỗng`);
+      }
+    }
+
     const {
       address,
       city,
@@ -216,7 +230,6 @@ export const createProperty = async (
 
     const photoUrls = await Promise.all(
       files.map(async (file) => {
-        // Nén ảnh (ví dụ resize về max width 1200px, format lại JPEG 80%)
         const compressedBuffer = await sharp(file.buffer)
           .resize({ width: 1200, withoutEnlargement: true })
           .jpeg({ quality: 80 })
@@ -270,14 +283,12 @@ export const createProperty = async (
           ]
         : [0, 0];
 
-    // create location
     const [location] = await prisma.$queryRaw<Location[]>`
       INSERT INTO "Location" (address, city, state, country, "postalCode", coordinates)
       VALUES (${address}, ${city}, ${state}, ${country}, ${postalCode}, ST_SetSRID(ST_MakePoint(${longitude}, ${latitude}), 4326))
       RETURNING id, address, city, state, country, "postalCode", ST_AsText(coordinates) as coordinates;
     `;
 
-    // create property
     const newProperty = await prisma.property.create({
       data: {
         ...propertyData,
