@@ -1,6 +1,6 @@
-module.export = {
+module.exports = {
   apps: {
-    name: "project-management",
+    name: "snaphome-management",
     script: "npm",
     args: "run dev",
     env: {

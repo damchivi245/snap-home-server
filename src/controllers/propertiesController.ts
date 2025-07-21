@@ -203,12 +203,15 @@ export const createProperty = async (
   res: Response
 ): Promise<void> => {
   try {
+    console.log("Bắt đầu tạo property");
+
     const files = req.files as Express.Multer.File[];
     if (!files || files.length === 0) {
       throw new Error("Chưa có ảnh upload");
     }
+    console.log(`Số ảnh nhận được: ${files.length}`);
 
-    // Check file ảnh hợp lệ
+    // Check ảnh hợp lệ
     for (const file of files) {
       if (!file.mimetype.startsWith("image/")) {
         throw new Error(`File ${file.originalname} không phải định dạng ảnh`);
@@ -217,6 +220,7 @@ export const createProperty = async (
         throw new Error(`File ${file.originalname} bị lỗi, buffer rỗng`);
       }
     }
+    console.log("Ảnh hợp lệ");
 
     const {
       address,
@@ -227,8 +231,16 @@ export const createProperty = async (
       managerCognitoId,
       ...propertyData
     } = req.body;
+    console.log("Dữ liệu property nhận được:", {
+      address,
+      city,
+      state,
+      country,
+      postalCode,
+    });
 
-    const photoUrls = await Promise.all(
+    // Upload ảnh lên S3
+    const results = await Promise.allSettled(
       files.map(async (file) => {
         const compressedBuffer = await sharp(file.buffer)
           .resize({ width: 1200, withoutEnlargement: true })
@@ -254,6 +266,23 @@ export const createProperty = async (
       })
     );
 
+    // Ảnh thành công
+    const photoUrls = results
+      .filter((r) => r.status === "fulfilled")
+      .map((r) => (r as PromiseFulfilledResult<string>).value);
+    console.log("Ảnh upload thành công:", photoUrls);
+
+    // Ảnh lỗi
+    const failed = results.filter((r) => r.status === "rejected");
+    if (failed.length > 0) {
+      const errors = failed.map(
+        (f, i) => `Ảnh ${i + 1}: ${(f as PromiseRejectedResult).reason}`
+      );
+      console.error("Upload ảnh lỗi:\n", errors.join("\n"));
+      throw new Error(`Một số ảnh không thể upload:\n${errors.join("\n")}`);
+    }
+
+    // Gọi API geocoding
     const geocodingUrl = `https://nominatim.openstreetmap.org/search?${new URLSearchParams(
       {
         street: address,
@@ -265,16 +294,26 @@ export const createProperty = async (
         limit: "1",
       }
     ).toString()}`;
+    console.log("Gọi geocoding với url:", geocodingUrl);
 
-    const geocodingResponse = await axios.get(geocodingUrl, {
-      headers: {
-        "User-Agent": "SnapHomeApp/1.0.0 (damchivi240501@example.com)",
-      },
-    });
+    let geocodingResponse;
+    try {
+      geocodingResponse = await axios.get(geocodingUrl, {
+        headers: {
+          "User-Agent": "SnapHomeApp/1.0.0 (damchivi240501@example.com)",
+        },
+        timeout: 10000,
+      });
+      console.log("Geocoding response:", geocodingResponse.data);
+    } catch (error) {
+      console.error("Lỗi gọi geocoding:", error);
+      throw new Error("Lỗi gọi geocoding hoặc timeout");
+    }
 
     if (!geocodingResponse.data || geocodingResponse.data.length === 0) {
       throw new Error("Không tìm thấy vị trí từ địa chỉ đã nhập.");
     }
+
     const [longitude, latitude] =
       geocodingResponse.data[0]?.lon && geocodingResponse.data[0]?.lat
         ? [
@@ -282,13 +321,17 @@ export const createProperty = async (
             parseFloat(geocodingResponse.data[0]?.lat),
           ]
         : [0, 0];
+    console.log("Toạ độ nhận được:", { longitude, latitude });
 
+    // Thêm location vào db
     const [location] = await prisma.$queryRaw<Location[]>`
       INSERT INTO "Location" (address, city, state, country, "postalCode", coordinates)
       VALUES (${address}, ${city}, ${state}, ${country}, ${postalCode}, ST_SetSRID(ST_MakePoint(${longitude}, ${latitude}), 4326))
       RETURNING id, address, city, state, country, "postalCode", ST_AsText(coordinates) as coordinates;
     `;
+    console.log("Location mới:", location);
 
+    // Tạo property mới
     const newProperty = await prisma.property.create({
       data: {
         ...propertyData,
@@ -318,10 +361,12 @@ export const createProperty = async (
       },
     });
 
+    console.log("Tạo property thành công:", newProperty);
     res.status(201).json(newProperty);
   } catch (err: any) {
+    console.error("Lỗi tạo property:", err);
     res
       .status(500)
-      .json({ message: `Error creating property: ${err.message}` });
+      .json({ message: `Error creating property: ${err.message || err}` });
   }
 };
