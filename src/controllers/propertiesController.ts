@@ -1,3 +1,5 @@
+import https from "https";
+
 import { Request, Response } from "express";
 import { PrismaClient, Prisma } from "@prisma/client";
 import { wktToGeoJSON } from "@terraformer/wkt";
@@ -204,7 +206,7 @@ export const createProperty = async (
 ): Promise<void> => {
   try {
     console.log("Bắt đầu tạo property");
-
+    const agent = new https.Agent({ family: 4 });
     const files = req.files as Express.Multer.File[];
     if (!files || files.length === 0) {
       throw new Error("Chưa có ảnh upload");
@@ -302,7 +304,9 @@ export const createProperty = async (
         headers: {
           "User-Agent": "SnapHomeApp/1.0.0 (damchivi240501@example.com)",
         },
-        timeout: 10000,
+        timeout: 15000,
+        httpsAgent: agent,
+        maxRedirects: 5,
       });
       console.log("Geocoding response:", geocodingResponse.data);
     } catch (error) {
