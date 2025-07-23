@@ -115,7 +115,7 @@ export const getProperties = async (
     if (latitude && longitude) {
       const lat = parseFloat(latitude as string);
       const lng = parseFloat(longitude as string);
-      const radiusInKilometers = 10;
+      const radiusInKilometers = 30;
       const degrees = radiusInKilometers / 111; // Converts kilometers to degrees
 
       whereConditions.push(
