@@ -110,13 +110,13 @@ export const createApplication = async (
     }
 
     const newApplication = await prisma.$transaction(async (prisma) => {
-      // Create lease first
       const today = new Date();
-
+      const endDate = new Date(today);
+      endDate.setFullYear(endDate.getFullYear() + 1);
       const lease = await prisma.lease.create({
         data: {
           startDate: today,
-          endDate: new Date(today.setFullYear(today.getFullYear() + 1)), // 1 year from today
+          endDate: endDate, // 1 year from today
           rent: property.pricePerMonth,
           deposit: property.securityDeposit,
           property: {
@@ -187,12 +187,13 @@ export const updateApplicationStatus = async (
     }
 
     if (status === "Approved") {
+      const today = new Date();
+      const endDate = new Date(today);
+      endDate.setFullYear(endDate.getFullYear() + 1);
       const newLease = await prisma.lease.create({
         data: {
-          startDate: new Date(),
-          endDate: new Date(
-            new Date().setFullYear(new Date().getFullYear() + 1)
-          ),
+          startDate: today,
+          endDate,
           rent: application.property.pricePerMonth,
           deposit: application.property.securityDeposit,
           propertyId: application.propertyId,
